@@ -40,8 +40,9 @@ WEATHER_CACHE = "/tmp/claude-weather-cache.txt"
 WEATHER_LOCK = "/tmp/claude-weather-fetch.lock"
 WEATHER_TTL = 3600
 
-PR_CACHE_TTL = 300
+PR_CACHE_TTL = 60
 GIT_CACHE_TTL = 3.0
+DEFAULT_BRANCHES = {"main", "master", "develop", "trunk", "HEAD"}
 
 _git_cache = {}
 _pr_inflight = set()
@@ -325,8 +326,26 @@ def _refresh_pr_worker(cache_key: str, cache_path: str, git_dir: str) -> None:
             _pr_inflight.discard(cache_key)
 
 
+def is_default_branch(git_dir: str, git_branch: str) -> bool:
+    if git_branch in DEFAULT_BRANCHES:
+        return True
+    rc, origin_head = run_git(
+        git_dir, "symbolic-ref", "--short", "refs/remotes/origin/HEAD"
+    )
+    if rc == 0 and origin_head:
+        default_name = origin_head[len("origin/") :] if origin_head.startswith("origin/") else origin_head
+        if git_branch == default_name:
+            return True
+    return False
+
+
 def get_pr_info(git_dir: str, git_branch: str, remote_url: str) -> tuple[str, str, str]:
     if not git_branch or not git_dir or not remote_url:
+        return "", "", ""
+    if is_default_branch(git_dir, git_branch):
+        return "", "", ""
+    rc_head, _ = run_git(git_dir, "symbolic-ref", "-q", "HEAD")
+    if rc_head != 0:
         return "", "", ""
     if not shutil.which("gh"):
         return "", "", ""

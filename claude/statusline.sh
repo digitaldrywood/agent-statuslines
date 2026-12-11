@@ -318,11 +318,25 @@ get_weather() {
 }
 
 # GitHub PR + live CI status (non-blocking, shared cache across Claude/Codex/AGY)
-PR_CACHE_TTL=300
+PR_CACHE_TTL=60
 pr_number=""
 pr_state=""
 pr_url=""
 pr_ci=""
+
+is_default_branch() {
+  local branch="$1"
+  local dir="$2"
+  case "$branch" in
+    main|master|develop|trunk|HEAD) return 0 ;;
+  esac
+  local origin_head
+  origin_head=$(git -C "$dir" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)
+  if [ -n "$origin_head" ] && [ "${origin_head#origin/}" = "$branch" ]; then
+    return 0
+  fi
+  return 1
+}
 
 parse_pr_ci() {
   printf '%s' "$1" | jq -r '
@@ -337,6 +351,12 @@ parse_pr_ci() {
 
 get_pr_info() {
   if ! command -v gh >/dev/null 2>&1 || [ -z "$git_branch" ] || [ -z "$git_dir" ] || [ -z "$remote_url" ]; then
+    return
+  fi
+  if is_default_branch "$git_branch" "$git_dir"; then
+    return
+  fi
+  if ! git -C "$git_dir" symbolic-ref -q HEAD >/dev/null 2>&1; then
     return
   fi
 

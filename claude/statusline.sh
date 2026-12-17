@@ -204,10 +204,28 @@ pct_color() {
 
 RESET="\033[0m"
 
+DAY_ICONS=(① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑰ ⑱ ⑲ ⑳ ㉑ ㉒ ㉓ ㉔ ㉕ ㉖ ㉗ ㉘ ㉙ ㉚ ㉛)
+
+today_icon() {
+  local day
+  day=$(date +%-d)
+  if [ "$day" -le 20 ]; then
+    printf '%s ' "${DAY_ICONS[$((day - 1))]}"
+  else
+    printf '%s' "${DAY_ICONS[$((day - 1))]}"
+  fi
+}
+
 format_iso_local() {
   local raw="$1"
   local kind="$2"
   [ -z "$raw" ] && return
+
+  local unix_ts=""
+  if [[ "$raw" =~ ^([0-9]+)(\.[0-9]+)?$ ]]; then
+    unix_ts="${BASH_REMATCH[1]}"
+    raw="@$unix_ts"
+  fi
 
   local clean
   clean=$(printf '%s' "$raw" | sed -E 's/\.[0-9]+//')
@@ -230,8 +248,10 @@ format_iso_local() {
     return
   fi
 
-  local epoch=""
-  if [[ "$clean" == *Z ]]; then
+  local epoch="$unix_ts"
+  if [ -n "$epoch" ]; then
+    :
+  elif [[ "$clean" == *Z ]]; then
     epoch=$(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$clean" +%s 2>/dev/null)
   else
     local tz_fixed
@@ -545,7 +565,7 @@ fi
 
 if [ -n "$weekly_pct" ] && [ "$weekly_pct" != "0" ]; then
   w_color=$(pct_color "$weekly_pct")
-  weekly_part="📅 ${w_color}${weekly_pct}%${RESET}"
+  weekly_part="$(today_icon) ${w_color}${weekly_pct}%${RESET}"
   [ -n "$weekly_reset" ] && weekly_part="$weekly_part $weekly_reset"
   append_line2 "$weekly_part"
 fi

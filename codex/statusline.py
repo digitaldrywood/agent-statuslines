@@ -144,6 +144,13 @@ def temp_color_hex(temp: int) -> str:
     return "#ff0000"
 
 
+def today_icon() -> str:
+    day = datetime.now().day
+    if day <= 20:
+        return chr(0x2460 + day - 1) + " "
+    return chr(0x3251 + day - 21)
+
+
 def format_reset_time(unix_ts) -> str:
     if unix_ts is None:
         return ""
@@ -580,7 +587,7 @@ def render(state: dict) -> dict:
             win_mins = win.get("window_minutes")
             is_weekly = (win_mins >= 1440) if isinstance(win_mins, (int, float)) else (idx == 1)
             if is_weekly:
-                icon = "📅 "
+                icon = f"{today_icon()} "
                 reset_str = format_reset_date(win.get("resets_at"))
             else:
                 icon = "⏳ "

@@ -4,7 +4,7 @@ One unified 2-line terminal cockpit across **Claude Code**, **Codex CLI** (via t
 
 ```text
 🤖 Claude Opus 4.7  📂 ~/projects/my-app  ⚟ feat/my-branch ✓ (#42)  🔗 PR #692 ✓  👤 you@domain.com
-🧠 28% (280k/1.0M)  🔥 94%  ⏳ 18% 5:30pm  📅 31% Dec 14  🌡 42°F
+🧠 28% (280k/1.0M)  🔥 94%  ⏳ 18% 5:30pm  ⑫  31% Dec 14  🌡 42°F
 ```
 
 ## What You Get Across All 3 CLIs
